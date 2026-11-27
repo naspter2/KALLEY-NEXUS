@@ -50,6 +50,35 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() { handler.removeCallbacks(tick); super.onDestroy(); }
 
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) handler.postDelayed(() -> {
+            if (getCurrentFocus() == null) focusApps();
+        }, 350);
+    }
+
+    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        View focused = getCurrentFocus();
+        if (focused == null) {
+            focusApps();
+            return true;
+        }
+        if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN &&
+                focused.getTop() < dp(220)) {
+            focusApps();
+            return true;
+        }
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP &&
+                focused.getTop() > dp(300)) {
+            if (root != null && root.getChildCount() > 1) {
+                root.getChildAt(1).requestFocus();
+                return true;
+            }
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+
     private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
     private GradientDrawable panel(int color, int stroke, int radius) {
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
@@ -129,7 +158,7 @@ public class MainActivity extends Activity {
         for(String s:info) { TextView chip=text(s,13,false,0xffC5D7EA); chip.setGravity(Gravity.CENTER); chip.setBackground(panel(0xff0B1B30,0xff174D70,16)); LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(48),1); p.setMargins(0,0,dp(10),0); footer.addView(chip,p); }
         root.addView(footer);
         // Initial focus works with a TV remote without requiring touch.
-        if (apps.getChildCount()>0) apps.getChildAt(0).requestFocus(); else hero.requestFocus();
+        // El foco se asigna cuando la ventana ya está lista.\n        hero.setFocusable(true);
     }
 
     private void addSectionTitle(String title) {
